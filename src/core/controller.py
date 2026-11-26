@@ -13,6 +13,10 @@ from .preferences import PreferencesManager
 
 
 class CoreSudokuController:
+    # Key of the variant preference that toggles highlighting of the current
+    # box. Variants whose boxes are not 3x3 blocks can point this elsewhere.
+    block_highlight_pref = "highlight_block"
+
     def __init__(self, window, board_cls, generator, board_size, block_size):
         self.window = window
         self.board_cls = board_cls
@@ -52,7 +56,12 @@ class CoreSudokuController:
         )
 
         def worker():
-            puzzle, solution = self.generator.generate(difficulty)
+            try:
+                puzzle, solution, extras = self.generator.generate(difficulty)
+            except Exception:
+                logging.exception(f"Failed to generate a {variant} puzzle")
+                GLib.idle_add(self._on_generation_failed)
+                return
             GLib.idle_add(
                 self._finish_start_game,
                 puzzle,
@@ -60,12 +69,18 @@ class CoreSudokuController:
                 difficulty,
                 difficulty_label,
                 variant,
+                extras,
             )
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _on_generation_failed(self):
+        # Don't leave the user staring at the loading screen forever.
+        self.window.on_back_to_menu()
+        return False
+
     def _finish_start_game(
-        self, puzzle, solution, difficulty, difficulty_label, variant
+        self, puzzle, solution, difficulty, difficulty_label, variant, extras=None
     ):
         self.board = self.board_cls(
             generator=self.generator,
@@ -75,6 +90,7 @@ class CoreSudokuController:
             difficulty_label=difficulty_label,
             variant=variant,
             block_size=self.block_size,
+            extras=extras,
         )
         self._setup_grid()
         self.window.stack.set_visible_child(self.window.game_scrolled_window)
@@ -239,12 +255,9 @@ class CoreSudokuController:
         if prefs.general("highlight_column"):
             for i in range(self.board_size):
                 cells[i][col].highlight("highlight")
-        if prefs.variant("highlight_block"):
-            bs = self.block_size
-            br, bc = (row // bs) * bs, (col // bs) * bs
-            for r in range(br, br + bs):
-                for c in range(bc, bc + bs):
-                    cells[r][c].highlight("highlight")
+        if prefs.variant(self.block_highlight_pref):
+            for r, c in self.board.get_block_cells(row, col):
+                cells[r][c].highlight("highlight")
 
     def _highlight_matching(self, cells, value, prefs):
         if not prefs.variant("highlight_related_cells"):
@@ -377,6 +390,9 @@ class CoreSudokuController:
 
     def apply_compact_mode(self, compact, mode):
         parent_spacing, block_spacing = (8, 2) if compact else (10, 4)
+        if self.grid_manager.flat:
+            # No 3x3 blocks to separate, so the cells sit close together.
+            parent_spacing = 1 if compact else 2
         parent_grid = self.grid_manager.parent_grid
         if parent_grid:
             parent_grid.set_row_spacing(parent_spacing)

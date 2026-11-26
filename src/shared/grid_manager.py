@@ -16,6 +16,7 @@ class GridManager:
         self.input_handler = None
         self.popover_manager = None
         self.parent_grid = None
+        self.flat = False
         self.blocks = []
         self.cells = []
         self.board_frame = None
@@ -27,6 +28,8 @@ class GridManager:
         self.popover_manager = popover_manager
         self.board_size = board.size
         self.block_size = board.block_size
+        # Boards with irregular regions are drawn without 3x3 blocks.
+        self.flat = not board.uses_block_layout
 
     def build_grid(self):
         self._clear_previous_grid()
@@ -53,9 +56,11 @@ class GridManager:
             self.window.grid_container.remove(child)
 
     def _create_parent_grid(self):
+        # Flat (Jigsaw) boards have no gaps, so region lines are continuous.
+        spacing = 0 if self.flat else 10
         grid = Gtk.Grid(
-            row_spacing=10,
-            column_spacing=10,
+            row_spacing=spacing,
+            column_spacing=spacing,
             column_homogeneous=True,
             row_homogeneous=True,
         )
@@ -64,13 +69,16 @@ class GridManager:
 
     def _create_blocks(self):
         blocks = []
+        if self.flat:
+            return blocks
         n_blocks = self.board_size // self.block_size
         for br in range(n_blocks):
             row_blocks = []
             for bc in range(n_blocks):
+                gap = getattr(self.board, "cell_spacing", 4)
                 block = Gtk.Grid(
-                    row_spacing=4,
-                    column_spacing=4,
+                    row_spacing=gap,
+                    column_spacing=gap,
                     column_homogeneous=True,
                     row_homogeneous=True,
                 )
@@ -98,11 +106,18 @@ class GridManager:
                 key_ctrl = self.input_handler.make_cell_key_controller(r, c)
                 cell.add_controller(key_ctrl)
 
-                br = r // self.block_size
-                bc = c // self.block_size
-                inner_r = r % self.block_size
-                inner_c = c % self.block_size
-                self.blocks[br][bc].attach(cell, inner_c, inner_r, 1, 1)
+                for css_class in self.board.cell_css_classes(r, c):
+                    cell.highlight(css_class)
+                cell.set_corner_label(self.board.cell_corner_label(r, c))
+
+                if self.flat:
+                    self.parent_grid.attach(cell, c, r, 1, 1)
+                else:
+                    br = r // self.block_size
+                    bc = c // self.block_size
+                    inner_r = r % self.block_size
+                    inner_c = c % self.block_size
+                    self.blocks[br][bc].attach(cell, inner_c, inner_r, 1, 1)
                 row_cells.append(cell)
             cells.append(row_cells)
         return cells

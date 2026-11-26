@@ -66,6 +66,8 @@ class SudokuCellUIManagement:
         self.cell = cell
         self.compact_mode = False
         self.main_label: Gtk.Label | None = None
+        self.overlay: Gtk.Overlay | None = None
+        self.corner_label: Gtk.Label | None = None
         self.notes_manager = SudokuCellNotesManagement(cell)
 
     def _create_main_label(self) -> Gtk.Label:
@@ -94,6 +96,7 @@ class SudokuCellUIManagement:
         """Initialize the cell's label, notes grid, overlay, and GTK widget state."""
         self.main_label = self._create_main_label()
         overlay = self._create_overlay(self.main_label, self.notes_manager.notes_grid)
+        self.overlay = overlay
 
         self.cell.set_child(overlay)
         self.cell.set_focusable(True)
@@ -118,6 +121,36 @@ class SudokuCellUIManagement:
         self.main_label.set_text(str(value) if value is not None else "")
         self.update_display()
 
+    def set_corner_label(self, text: str | None):
+        """Show small text in the top-left corner of the cell, or hide it."""
+        if not text:
+            if self.corner_label is not None:
+                self.corner_label.set_visible(False)
+            self._update_notes_offset()
+            return
+
+        if self.corner_label is None:
+            self.corner_label = Gtk.Label(
+                halign=Gtk.Align.START,
+                valign=Gtk.Align.START,
+                xalign=0,
+                yalign=0,
+            )
+            self.corner_label.add_css_class("corner-label")
+            self.corner_label.add_css_class("cage-sum")
+            # Clicks should reach the cell underneath.
+            self.corner_label.set_can_target(False)
+            self.overlay.add_overlay(self.corner_label)
+        self.corner_label.set_label(text)
+        self.corner_label.set_visible(True)
+        self._update_notes_offset()
+
+    def _update_notes_offset(self):
+        """Keep pencil notes from being drawn underneath the corner label."""
+        has_label = self.corner_label is not None and self.corner_label.get_visible()
+        offset = (8 if self.compact_mode else 12) if has_label else 0
+        self.notes_manager.notes_grid.set_margin_top(offset)
+
     def set_compact(self, compact: bool):
         """Switch compact mode, avoiding redundant redraws."""
         if self.compact_mode == compact:
@@ -125,6 +158,7 @@ class SudokuCellUIManagement:
         self.compact_mode = compact
         size = 10 if compact else 40
         self.cell.set_size_request(size, size)
+        self._update_notes_offset()
         current_notes = set(self.notes_manager.note_labels.keys())
         self.notes_manager.update_notes(current_notes)
 
@@ -183,6 +217,9 @@ class SudokuCell(Gtk.Button):
 
     def set_compact(self, compact: bool):
         self.ui.set_compact(compact)
+
+    def set_corner_label(self, text: str | None):
+        self.ui.set_corner_label(text)
 
     def highlight(self, class_name: str):
         self.ui.highlight(class_name)

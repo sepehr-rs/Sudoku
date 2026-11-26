@@ -12,7 +12,7 @@ class GameSetupDialog(Adw.Dialog):
         super().__init__(**kwargs)
         self.set_title(_("New Game"))
         self.set_content_width(410)
-        self.set_content_height(490)
+        self.set_content_height(650)
 
         self.on_select = on_select
         self.selected_variant = "classic"
@@ -42,7 +42,13 @@ class GameSetupDialog(Adw.Dialog):
         main_box.append(variant_list)
         self._create_radio_list(
             variant_list,
-            [(_("Classic Sudoku"), "classic"), (_("Diagonal Sudoku"), "diagonal")],
+            [
+                (_("Classic Sudoku"), "classic"),
+                (_("Diagonal Sudoku"), "diagonal"),
+                (_("Hyper Sudoku"), "hyper"),
+                (_("Jigsaw Sudoku"), "jigsaw"),
+                (_("Killer Sudoku"), "killer"),
+            ],
             "variant",
             self.selected_variant,
         )

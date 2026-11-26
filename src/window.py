@@ -18,8 +18,14 @@ from .screens.game_setup_dialog import GameSetupDialog
 from .screens.preferences_dialog import PreferencesDialog
 from .variants.classic_sudoku.controller import ClassicSudokuController
 from .variants.diagonal_sudoku.controller import DiagonalSudokuController
+from .variants.hyper_sudoku.controller import HyperSudokuController
+from .variants.jigsaw_sudoku.controller import JigsawSudokuController
+from .variants.killer_sudoku.controller import KillerSudokuController
 from .variants.classic_sudoku.preferences import ClassicSudokuPreferences
 from .variants.diagonal_sudoku.preferences import DiagonalSudokuPreferences
+from .variants.hyper_sudoku.preferences import HyperSudokuPreferences
+from .variants.jigsaw_sudoku.preferences import JigsawSudokuPreferences
+from .variants.killer_sudoku.preferences import KillerSudokuPreferences
 from .screens.finished_page import FinishedPage  # noqa: F401
 from .screens.game_over_page import GameOverPage  # noqa: F401
 from .screens.loading_screen import LoadingScreen  # noqa: F401
@@ -208,6 +214,12 @@ class SudokuWindow(Adw.ApplicationWindow):
             return ClassicSudokuController(self), ClassicSudokuPreferences()
         if variant == "diagonal":
             return DiagonalSudokuController(self), DiagonalSudokuPreferences()
+        if variant == "hyper":
+            return HyperSudokuController(self), HyperSudokuPreferences()
+        if variant == "jigsaw":
+            return JigsawSudokuController(self), JigsawSudokuPreferences()
+        if variant == "killer":
+            return KillerSudokuController(self), KillerSudokuPreferences()
         raise ValueError(f"Unknown Sudoku variant: {variant}")
 
     def on_continue_clicked(self, _):

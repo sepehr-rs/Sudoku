@@ -23,5 +23,8 @@ subdir('shared')
 subdir('screens')
 subdir('variants/classic_sudoku')
 subdir('variants/diagonal_sudoku')
+subdir('variants/hyper_sudoku')
+subdir('variants/jigsaw_sudoku')
+subdir('variants/killer_sudoku')
 
 install_data(sudoku_sources, install_dir: moduledir)

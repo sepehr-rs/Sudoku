@@ -62,3 +62,67 @@
 .note-cell-label {
     color: #ebd6c0;
 }
+
+/* ---- Hyper Sudoku ---- */
+/* Plain cell colour plus an accent tint; the outline comes from style.css.
+   Not lightening the cell keeps the digits at full contrast. */
+#sudoku-parent-grid button.hyper-cell {
+    background-image: linear-gradient(alpha(@accent_bg_color, 0.30), alpha(@accent_bg_color, 0.30));
+}
+
+/* ---- Jigsaw Sudoku ---- */
+#sudoku-parent-grid button.jigsaw-cell {
+    border-color: rgba(252, 244, 235, 0.14);
+}
+#sudoku-parent-grid button.jigsaw-region-0 { background-color: rgb(124, 84, 60); }
+#sudoku-parent-grid button.jigsaw-region-1 { background-color: rgb(176, 140, 110); }
+#sudoku-parent-grid button.jigsaw-region-2 { background-color: rgb(150, 104, 74); }
+#sudoku-parent-grid button.jigsaw-region-3 { background-color: rgb(108, 72, 52); }
+#sudoku-parent-grid button.jigsaw-region-4 { background-color: rgb(164, 124, 90); }
+#sudoku-parent-grid button.jigsaw-region-5 { background-color: rgb(136, 112, 84); }
+#sudoku-parent-grid button.jigsaw-edge-top    { border-top-color: rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.jigsaw-edge-bottom { border-bottom-color: rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.jigsaw-edge-start  { border-left-color: rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.jigsaw-edge-end    { border-right-color: rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.jigsaw-edge-start:dir(rtl) {
+    border-left-color: rgba(252, 244, 235, 0.14);
+    border-right-color: rgba(252, 244, 235, 0.9);
+}
+#sudoku-parent-grid button.jigsaw-edge-end:dir(rtl) {
+    border-right-color: rgba(252, 244, 235, 0.14);
+    border-left-color: rgba(252, 244, 235, 0.9);
+}
+
+/* ---- Killer Sudoku ---- */
+/* Lines only, no per-cage fill (see style.css). */
+#sudoku-parent-grid button.cage-cell {
+    border: 1px solid rgba(252, 244, 235, 0.14);
+    border-radius: 0;
+}
+
+#sudoku-parent-grid button.cage-edge-top    { border-top:    2px solid rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.cage-edge-bottom { border-bottom: 2px solid rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.cage-edge-start  { border-left:   2px solid rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.cage-edge-end    { border-right:  2px solid rgba(252, 244, 235, 0.9); }
+#sudoku-parent-grid button.cage-edge-start:dir(rtl) {
+    border-left:  1px solid rgba(252, 244, 235, 0.14);
+    border-right: 2px solid rgba(252, 244, 235, 0.9);
+}
+#sudoku-parent-grid button.cage-edge-end:dir(rtl) {
+    border-right: 1px solid rgba(252, 244, 235, 0.14);
+    border-left:  2px solid rgba(252, 244, 235, 0.9);
+}
+
+/* No blurred glow on Killer cells; the background tint is enough. */
+#sudoku-parent-grid button.cage-cell.highlight,
+#sudoku-parent-grid button.cage-cell.toggle-active {
+    box-shadow: none;
+}
+
+.cage-sum { color: rgba(252, 244, 235, 1); }
+
+#sudoku-parent-grid button.conflict.hyper-cell,
+#sudoku-parent-grid button.conflict.jigsaw-cell,
+#sudoku-parent-grid button.conflict.cage-cell {
+    background-color: rgba(220, 130, 100, 0.48);
+}

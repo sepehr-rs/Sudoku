@@ -6,7 +6,8 @@ services_sources = [
     'controller.py',
     'generator.py',
     'persistence.py',
-    'preferences.py'
+    'preferences.py',
+    'solver.py'
 ]
 
 install_data(services_sources, install_dir: modulesubdir)

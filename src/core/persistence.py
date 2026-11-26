@@ -121,6 +121,7 @@ def load_game(cls, generator, block_size: int):
         difficulty_label=state.get("difficulty_label", "Unknown"),
         variant=variant,
         block_size=block_size,
+        extras=state.get("extras"),
     )
 
     board.mistakes = state.get("mistakes", 0)
@@ -147,6 +148,7 @@ def save_game(board):
         "difficulty_label": board.difficulty_label,
         "mistakes": board.mistakes,
         "variant": board.variant,
+        "extras": board.extras,
         "puzzle": board.puzzle,
         "solution": board.solution,
         "user_inputs": board.user_inputs,

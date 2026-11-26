@@ -7,8 +7,8 @@
     "sources": [
         {
             "type": "file",
-            "url": "https://files.pythonhosted.org/packages/0c/4f/e5de816646174cdd8c5db5e2422d4b3eb7cd38bcc398aa0e57047ece6db8/sudoku_engine-2.0.0-py3-none-any.whl",
-            "sha256": "a722ccf676c71df2dba5e69f65d725c63b38d0b54d7ed915a7325ea0066656bc"
+            "url": "https://files.pythonhosted.org/packages/a7/ed/568fff11a9effb5f1f1a7d6f434616887569021aee9cedc28394ed40d8cc/sudoku_engine-2.1.0-py3-none-any.whl",
+            "sha256": "63e907ca9537952e7dcd0b65edbd8f72751fcb0700daa493c91a30ff45499bc4"
         },
         {
             "type": "file",
